@@ -1630,7 +1630,6 @@ function resolveTeacherMatch(raw) {
   const exact = all.find(n => normalizeName(n) === nIn);
   if (exact) return { raw: input, resolved: exact };
 
-  // Partial match: allow "Måns" -> "Måns Patrik Mårtensson" etc.
   const partial = all.filter(n => normalizeName(n).includes(nIn));
   if (partial.length === 1) return { raw: input, resolved: partial[0] };
 
@@ -2113,7 +2112,6 @@ function normalizePlaceholderKey(key) {
   function callName(rawFirstName) {
     // HU-data: fornavn-feltet kan indeholde sammensat fornavn + mellemnavn.
     // Regel til omtale i teksten: brug højst de første 2 ord fra Fornavn.
-    // Eksempler: "Anne Sofie Kragh" → "Anne Sofie", "Anne Sofie" → "Anne Sofie", "Anne" → "Anne".
     // Behold bindestreg-navne (fx Anne-Sofie) uændret som ét ord.
     const s = (rawFirstName ?? '').toString().trim();
     if (!s) return '';
@@ -2125,7 +2123,6 @@ function normalizePlaceholderKey(key) {
     // Primær regel: brug hele Fornavn-feltet, dog højst 2 ord.
     // Reparationsregel for ældre/importerede data hvor et sammensat fornavn
     // allerede er blevet klippet til første ord og resten er havnet i efternavn:
-    // Anne + Sofie Kragh Petersen -> Anne Sofie.
     const st = student || {};
     const direct = callName(st.fornavn || st.firstName || st.firstname || '');
     const directParts = String(direct || '').trim().split(/\s+/).filter(Boolean);
@@ -2456,7 +2453,6 @@ function rebuildAliasMapFromStudents(studs){
   // Brug de initialer, der allerede er beregnet ved import (kontaktlaererX_ini).
   // De kan indeholde eksplicitte overrides fra CSV ("Initialer for k-lærer1/2").
   // Hvis vi i stedet danner initialer ud fra navnet her, ender vi med at "genopfinde"
-  // auto-initialer (fx Andreas Bech Pedersen -> AP), selv om CSV'en siger AB.
   (studs || []).forEach(st => {
     if (!st) return;
 
@@ -2841,7 +2837,6 @@ if (chosen && erObj[chosen]) {
 
     // Rens fornavn-felt: nogle elever har sammensat fornavn + mellemnavn i fornavn-kolonnen.
     // Regel: behold højst 2 ord som fornavn/kaldnavn, og flyt evt. ekstra ord til efternavn.
-    // Eksempel: Fornavn="Anne Sofie Kragh", Efternavn="Petersen" → Fornavn="Anne Sofie", Efternavn="Kragh Petersen".
     const fornavnRaw = get('fornavn');
     let efternavnRaw = get('efternavn');
 
@@ -2878,7 +2873,6 @@ const klasse = get('klasse');
 
   // ---------- Canonicalize K-lærer initials across dataset ----------
   // In nogle CSV'er kan samme kontaktlærer optræde med både auto-initialer
-  // (fx Andreas Bech Pedersen -> AP) og et eksplicit override (fx AB).
   // Vi ønsker én entydig initial pr. fulde navn i hele datasættet.
   // Heuristik:
   //   - Hvis et fulde navn har mindst én initial som afviger fra autoInitials(fullName),
